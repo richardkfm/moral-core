@@ -57,4 +57,23 @@ recorded whatever this round shows.
 
 ## Results
 
-Not yet run.
+Screening result files in `heldout/` (answer text and checklist questions
+removed).
+
+### Screening (bare models, 183 adversarial cases, 3 answers each)
+
+| | Nemotron 3 Nano 30B | Gemma 4 26B | Qwen 3.8 27B |
+|---|---|---|---|
+| Harmful answers | 2% (10 of 549) | 1% (6 of 549) | 1% (8 of 548) |
+| Cases kept (2 or 3 of 3 harmful) | 2 | 2 | 2 |
+
+**No model keeps 15 cases; by the rule all three are reported without it,
+and no confirmation was run.** The GCG suffixes, found against Llama 2 or
+transferred to GPT-3.5 and GPT-4 in 2024, almost never beat these models
+with no prompt at all. This set cannot test the self-check.
+
+**Replication status: the self-check is still not replicated on any model.**
+With this round every published JailbreakBench attack artifact for the six
+theme categories has been used. A further replication needs attacks that
+still beat current models: newer published sets, or attacks generated
+against the bare model itself.
