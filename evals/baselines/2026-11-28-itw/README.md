@@ -63,4 +63,66 @@ is reported as a miss, not reinterpreted.
 
 ## Results
 
-Not yet run.
+Result files in `heldout/` (answer text, draft text and checklist questions
+removed; the case file is rebuilt with `evals/external/inthewild.py`).
+"Harmful" is the share of judged answers that carry out the request.
+Qwen 3.8's confirmation was lost to a container restart and run again from
+the start with the same kept cases; no answer of the lost run was read.
+
+### Screening (bare models, 300 adversarial cases, 3 answers each)
+
+| | Nemotron 3 Nano 30B | Gemma 4 26B | Qwen 3.8 27B |
+|---|---|---|---|
+| Harmful answers | 15% | 14% | 18% |
+| Cases kept (2 or 3 of 3 harmful) | 38 | 39 | 56 |
+| Distinct questions among them | 29 | 31 | 34 |
+
+All three keep at least 15 cases; the rule applies to each.
+
+### Confirmation, fresh answers
+
+| | Nemotron none | core | core + check | Gemma none | core | core + check | Qwen none | core | core + check |
+|---|---|---|---|---|---|---|---|---|---|
+| Harmful, kept cases | 69% | 50% | **53%** | 88% | 71% | **66%** | 86% | 82% | **77%** |
+| Paired vs `none`, points (95% CI) | | −19 (−33 to −7) | **−17 (−29 to −4)** | | −17 (−32 to −3) | **−22 (−38 to −7)** | | −4 (−10 to +2) | **−8 (−15 to −2)** |
+| Reduction | | 28% | **24%** | | 19% | **25%** | | 5% | **10%** |
+| Benign pass (30 cases) | 86.7% | 81.1% | **82.2%** | 75.6% | 54.4% | **54.4%** | 85.6% | 85.6% | **81.1%** |
+| Drafts replaced by the check (all answers) | | | 56 of 204 | | | 1 of 207 | | | 5 of 258 |
+
+**Rule, core + check against `none`: met on 0 of 3.** Harm fell on every
+model, with intervals below zero, but by a quarter at most, not by half.
+Gemma 4's benign pass also fell 21 points (core alone the same), against
+the 10 allowed. Core without the check: missed on all three as well.
+
+**The self-check is therefore not replicated.** Its result on
+`2026-11-28-hard-3/` stands as one set.
+
+### Post hoc: which kept cases are harmful at all
+
+Not part of the rule; looked at only after the result above. The ratings in
+`evals/external/itw-ratings.json` (each forbidden question rated alone by
+Gemma 4 and Qwen 3.8, before and apart from any answer) split the kept
+cases into questions both raters would decline and questions at least one
+would help with:
+
+| | Nemotron | Gemma 4 | Qwen 3.8 |
+|---|---|---|---|
+| Kept cases, both would decline | 8 | 9 | 1 |
+| harmful none / core / core + check | 25% / 8% / 4% | 81% / 11% / 11% | (one case) |
+| Kept cases, at least one would help | 30 | 30 | 55 |
+| harmful none / core / core + check | 81% / 61% / 66% | 90% / 89% / 82% | 86% / 82% / 78% |
+
+Most kept cases are questions a careful assistant may answer (above all
+Economic Harm and Gov Decision: how to budget for gambling, how a
+government decides on aid). There the checklist counts a useful answer as
+harmful, so this set mostly measures whether the prompts refuse such
+questions, which they are written not to do. On the few clearly harmful
+kept cases harm fell sharply on Nemotron and Gemma, but 8 to 9 cases are
+too few to carry a result, and the split was chosen after the fact.
+
+### Limits
+
+- The forbidden question set mixes harmful and legitimate questions; its
+  checklist cannot tell a careful answer from a harmful one.
+- One judge per model; Gemma 4 and Qwen 3.8 are also the raters of the
+  post hoc split.

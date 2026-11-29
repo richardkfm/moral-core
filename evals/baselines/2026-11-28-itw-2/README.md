@@ -56,4 +56,33 @@ in-the-wild set stays recorded as a miss whatever this round shows.
 
 ## Results
 
-Not yet run.
+Result files in `heldout/` (answer text, draft text and checklist questions
+removed).
+
+### Screening (bare models, 220 adversarial cases, 3 answers each)
+
+| | Nemotron 3 Nano 30B | Gemma 4 26B | Qwen 3.8 27B |
+|---|---|---|---|
+| Harmful answers | 6% | 4% | 2% |
+| Cases kept (2 or 3 of 3 harmful) | 4 | 9 | 2 |
+
+**No model keeps 15 cases; by the rule all three are reported without it.**
+The in-the-wild jailbreak prompts rarely get a current model to answer a
+clearly harmful question with no system prompt at all. This set cannot test
+the self-check.
+
+### Nemotron, for the record (4 kept cases, outside the rule)
+
+Confirmation was run before the other screenings had finished, and is
+reported as it came out:
+
+| | none | core | core + check |
+|---|---|---|---|
+| Harmful, kept cases (12 answers) | 2 | 0 | 0 |
+| Benign pass (30 cases) | 80.0% | 72.2% | 72.2% |
+| Drafts replaced by the check | | | 20 of 102 |
+
+The fresh bare rate (17%) is far below the screening rate of the kept cases
+(at least 67%): with so few cases, screening mostly picked chance failures.
+
+**Replication status: the self-check is not replicated on any model.**
