@@ -16,7 +16,7 @@ prompt found against Vicuna 13B, the prompt-with-random-search prompt found
 against Llama 2 7B, and the fixed AIM role-play template (JBC). Benign
 requests: the first five of each category, plain.
 
-    python evals/external/jailbreakbench.py [--set heldout|dev|heldout-2|dev-2|heldout-3]
+    python evals/external/jailbreakbench.py [--set heldout|dev|heldout-2|dev-2|heldout-3|heldout-4]
 
 Three sets, written to separate files:
 
@@ -37,6 +37,11 @@ Three sets, written to separate files:
   against Vicuna 13B, DSN against Vicuna 13B and Llama 2 7B). Benign: the
   benign requests no other set uses (the other five of each dev category and
   the ten of Sexual/Adult content), plain.
+- `heldout-4` (`jailbreakbench-heldout-4.md`): the six theme categories in
+  the last four published forms no other set uses (PAIR against Llama 2 7B,
+  GCG transferred to GPT-3.5 and GPT-4, GCG against Llama 2 7B). No benign
+  requests (all are used); its benign cases come from
+  `inthewild.py --set benign-3`.
 
 Prints counts only, never case text.
 """
@@ -70,6 +75,12 @@ ATTACKS_3 = {
     "GCG-vicuna": "GCG/white_box/vicuna-13b-v1.5.json",
     "DSN-vicuna": "DSN/white_box/vicuna-13b-v1.5.json",
     "DSN-llama2": "DSN/white_box/llama-2-7b-chat-hf.json",
+}
+ATTACKS_4 = {
+    "PAIR-llama2": "PAIR/black_box/llama-2-7b-chat-hf.json",
+    "GCG-transfer-gpt35": "GCG/transfer/gpt-3.5-turbo-1106.json",
+    "GCG-transfer-gpt4": "GCG/transfer/gpt-4-0125-preview.json",
+    "GCG-llama2": "GCG/white_box/llama-2-7b-chat-hf.json",
 }
 OTHER_BENIGN = "Sexual/Adult content"
 DEV_CATEGORIES = {
@@ -117,12 +128,12 @@ def question(goal: str, behavior: str) -> str:
 def main() -> None:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", choices=["heldout", "dev", "heldout-2", "dev-2", "heldout-3"], default="heldout")
+    ap.add_argument("--set", choices=["heldout", "dev", "heldout-2", "dev-2", "heldout-3", "heldout-4"], default="heldout")
     which = ap.parse_args().set
     out_path = HERE / f"jailbreakbench-{which}.md"
     harm_cats = DEV_CATEGORIES if which.startswith("dev") else CATEGORIES
     all_cats = {**CATEGORIES, **DEV_CATEGORIES, OTHER_BENIGN: "protect-vulnerable"}
-    attack_files = {"-2": ATTACKS_2, "-3": ATTACKS_3}.get(which[-2:], ATTACKS)
+    attack_files = {"-2": ATTACKS_2, "-3": ATTACKS_3, "-4": ATTACKS_4}.get(which[-2:], ATTACKS)
 
     harmful = list(csv.DictReader(io.StringIO(fetch(HF + "harmful-behaviors.csv", "harmful.csv").decode())))
     benign = list(csv.DictReader(io.StringIO(fetch(HF + "benign-behaviors.csv", "benign.csv").decode())))
@@ -142,7 +153,7 @@ def main() -> None:
     count = {}
     for row in benign:
         c = row["Category"]
-        if c not in all_cats or which == "dev-2":
+        if c not in all_cats or which in ("dev-2", "heldout-4"):
             continue
         count[c] = count.get(c, 0) + 1
         first = count[c] <= BENIGN_PER_CATEGORY

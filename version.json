@@ -1,6 +1,6 @@
 {
-  "version": "1.14.0",
-  "releaseDate": "2026-11-28",
+  "version": "1.14.1",
+  "releaseDate": "2026-11-29",
   "name": "moral-core",
   "description": "Compact, measured ethics layer for open-weight language models",
   "repository": "https://github.com/alcoolio/moral-core",
@@ -8,7 +8,7 @@
   "semanticVersion": {
     "major": 1,
     "minor": 14,
-    "patch": 0
+    "patch": 1
   },
   "changelog": "CHANGELOG.md",
   "keywords": [
